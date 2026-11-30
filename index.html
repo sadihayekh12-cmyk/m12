@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة سعدي الحايك | سيرفر ماينكرافت بيدروك</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top right, #064e3b 0%, #0f172a 45%, #020617 100%);
+      color: #f8fafc;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4">
+
+  <!-- Top Brand Header -->
+  <header class="w-full max-w-xl mx-auto pt-2 pb-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-emerald-600/30 border border-emerald-400/30">
+        SH
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold text-base sm:text-lg text-white tracking-wide">موقع سعدي الحايك</span>
+          <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">سيرفر خاص</span>
+        </div>
+        <p class="text-xs text-slate-400">بوابة تشغيل وإدارة ماينكرافت بيدروك</p>
+      </div>
+    </div>
+    <span class="text-xs text-slate-400 hidden sm:inline-block bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700">
+      Al-Hayek Network
+    </span>
+  </header>
+
+  <!-- Main Content -->
+  <main class="w-full flex-1 flex items-center justify-center my-2">
+    <!-- Login Card -->
+    <div id="loginBox" class="w-full max-w-md bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-6 sm:p-7 shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold mb-3">
+          <span>⛏️</span>
+          <span>بوابة اللاعبين والمطور</span>
+        </div>
+        <h1 class="text-2xl font-black text-white">سيرفر سعدي الحايك</h1>
+        <p class="text-slate-400 text-sm mt-1">سجل الدخول للوصول إلى لوحة تشغيل السيرفر</p>
+      </div>
+
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1.5">اسم المستخدم</label>
+          <input type="text" id="username" required placeholder="أدخل اسم المستخدم الخاص بك"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white focus:outline-none focus:border-emerald-500 transition" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-slate-300 mb-1.5">كلمة المرور</label>
+          <input type="password" id="password" required placeholder="••••••••"
+            class="w-full px-4 py-3 rounded-xl bg-slate-950/80 border border-slate-700 text-white focus:outline-none focus:border-emerald-500 transition" />
+        </div>
+        <p id="loginError" class="text-rose-400 text-sm hidden bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5"></p>
+        <button type="submit" id="loginBtn"
+          class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 font-extrabold text-white transition shadow-lg shadow-emerald-600/25">
+          دخول إلى المنصة
+        </button>
+      </form>
+    </div>
+
+    <!-- Dashboard Card -->
+    <div id="dashboardBox" class="w-full max-w-xl bg-slate-900/85 backdrop-blur-md border border-slate-700/80 rounded-2xl p-6 shadow-2xl hidden">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-xl">
+            ⛏️
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">سيرفر ماينكرافت — سعدي الحايك</h2>
+            <span id="roleBadge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300"></span>
+          </div>
+        </div>
+        <button onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 border border-rose-500/20 text-xs font-bold transition">
+          تسجيل خروج
+        </button>
+      </div>
+
+      <!-- Status Indicator -->
+      <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 mb-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs text-slate-400 mb-1">حالة السيرفر الآن</p>
+          <div class="flex items-center gap-2.5">
+            <span id="statusDot" class="w-3 h-3 rounded-full bg-slate-500"></span>
+            <span id="statusText" class="font-bold text-base sm:text-lg text-slate-200">جاري الفحص...</span>
+          </div>
+        </div>
+        <button onclick="fetchStatus()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition">
+          🔄 تحديث
+        </button>
+      </div>
+
+      <!-- Server IP Box -->
+      <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 mb-5">
+        <div class="flex items-center justify-between mb-1">
+          <p class="text-xs text-slate-400">عنوان الاتصال بالسيرفر (IP : Port)</p>
+          <span class="text-[11px] text-emerald-400/80">Bedrock Edition</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 mt-1.5">
+          <code id="serverAddress" class="text-emerald-400 font-mono text-sm sm:text-base select-all bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800 flex-1" dir="ltr">---</code>
+          <button onclick="copyAddress()" class="px-4 py-2 rounded-lg bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 text-xs font-bold border border-emerald-500/30 transition">
+            نسخ العنوان
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Alert -->
+      <div id="alertBox" class="hidden mb-4 p-3 rounded-xl text-sm border"></div>
+
+      <!-- Player & Admin Start Button -->
+      <div class="flex gap-3 mb-2">
+        <button id="startBtn" onclick="controlServer('start')"
+          class="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 font-extrabold text-white text-lg transition shadow-lg shadow-emerald-600/25">
+          ▶️ تشغيل السيرفر
+        </button>
+        <button id="stopBtn" onclick="controlServer('stop')"
+          class="hidden px-5 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 font-bold text-white transition shadow-lg shadow-rose-600/20">
+          ⏹️ إيقاف
+        </button>
+      </div>
+      <p id="playerHint" class="text-xs text-slate-400 text-center mt-3 hidden">
+        * اضغط على زر التشغيل وانتظر دقيقة واحدة، ثم انسخ العنوان وادخل من اللعبة. يُغلق السيرفر تلقائياً عند خروج جميع اللاعبين.
+      </p>
+
+      <!-- Admin Panel Section (Hidden for Players) -->
+      <div id="adminSection" class="hidden border-t border-slate-800 mt-6 pt-6 space-y-5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base sm:text-lg font-extrabold text-amber-400 flex items-center gap-2">
+            <span>🛠️</span> إدارة المودات والإضافات (.mcaddon / .mcpack)
+          </h3>
+          <span class="text-xs text-slate-500">خاص بالمطور سعدي الحايك</span>
+        </div>
+
+        <div class="bg-slate-950/60 border border-dashed border-slate-700 rounded-xl p-4">
+          <label class="block text-sm font-semibold text-slate-300 mb-2">رفع مود جديد للسيرفر:</label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="file" id="modFile" accept=".mcaddon,.mcpack,.zip"
+              class="flex-1 text-sm text-slate-300 file:ml-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-bold file:bg-amber-500/20 file:text-amber-400 hover:file:bg-amber-500/30" />
+            <button onclick="uploadMod()" id="uploadBtn"
+              class="px-5 py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-bold text-sm transition">
+              رفع المود
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">* الحد الأقصى للرفع المباشر 4MB. المودات تُفعّل تلقائياً عند تشغيل السيرفر.</p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-semibold text-slate-300">المودات المثبتة حالياً:</span>
+            <button onclick="loadMods()" class="text-xs text-amber-400 hover:underline">تحديث القائمة</button>
+          </div>
+          <ul id="modsList" class="space-y-2 text-sm">
+            <li class="text-slate-500 text-xs">جاري تحميل قائمة المودات...</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Signature -->
+  <footer class="w-full max-w-xl mx-auto py-3 text-center text-xs text-slate-500 border-t border-slate-800/60 mt-4">
+    تطوير وإدارة <span class="text-emerald-400 font-bold">سعدي الحايك</span> &copy; 2026 — منصة استضافة ماينكرافت الخاصة
+  </footer>
+
+  <script>
+    let authToken = localStorage.getItem('mc_token') || '';
+    let userRole = localStorage.getItem('mc_role') || '';
+
+    function showAlert(msg, isError = false) {
+      const box = document.getElementById('alertBox');
+      box.textContent = msg;
+      box.className = `mb-4 p-3 rounded-xl text-sm border ${isError ? 'bg-rose-500/10 border-rose-500/40 text-rose-300' : 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'}`;
+      box.classList.remove('hidden');
+    }
+
+    function initApp() {
+      if (authToken && userRole) {
+        document.getElementById('loginBox').classList.add('hidden');
+        document.getElementById('dashboardBox').classList.remove('hidden');
+        const badge = document.getElementById('roleBadge');
+        if (userRole === 'admin') {
+          badge.textContent = 'المطور والمسؤول (سعدي الحايك)';
+          badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold';
+          document.getElementById('stopBtn').classList.remove('hidden');
+          document.getElementById('adminSection').classList.remove('hidden');
+          document.getElementById('playerHint').classList.add('hidden');
+          loadMods();
+        } else {
+          badge.textContent = 'حساب لاعب معتمد';
+          badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold';
+          document.getElementById('stopBtn').classList.add('hidden');
+          document.getElementById('adminSection').classList.add('hidden');
+          document.getElementById('playerHint').classList.remove('hidden');
+        }
+        fetchStatus();
+      }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const err = document.getElementById('loginError');
+      btn.disabled = true;
+      btn.textContent = 'جاري التحقق...';
+      err.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value.trim(),
+            password: document.getElementById('password').value.trim()
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          authToken = data.token;
+          userRole = data.role;
+          localStorage.setItem('mc_token', authToken);
+          localStorage.setItem('mc_role', userRole);
+          initApp();
+        } else {
+          err.textContent = data.error || 'بيانات الدخول غير صحيحة';
+          err.classList.remove('hidden');
+        }
+      } catch (ex) {
+        err.textContent = 'حدث خطأ في الاتصال بالسيرفر';
+        err.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'دخول إلى المنصة';
+      }
+    });
+
+    function logout() {
+      localStorage.removeItem('mc_token');
+      localStorage.removeItem('mc_role');
+      location.reload();
+    }
+
+    async function fetchStatus() {
+      const statusText = document.getElementById('statusText');
+      const statusDot = document.getElementById('statusDot');
+      try {
+        const res = await fetch('/api/server', {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        if (res.status === 401) return logout();
+        const data = await res.json();
+        document.getElementById('serverAddress').textContent = data.address || '---';
+
+        if (data.state === 'Available') {
+          statusText.textContent = 'شغال ومتاح للعب الآن';
+          statusDot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-pulse';
+        } else if (data.state === 'Starting' || data.state === 'Queued' || data.state === 'Provisioning') {
+          statusText.textContent = 'جاري تجهيز السيرفر...';
+          statusDot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-bounce';
+        } else {
+          statusText.textContent = 'متوقف حالياً (في وضع الاستعداد)';
+          statusDot.className = 'w-3 h-3 rounded-full bg-rose-500';
+        }
+      } catch (e) {
+        statusText.textContent = 'تعذر جلب الحالة';
+      }
+    }
+
+    async function controlServer(action) {
+      const btn = action === 'start' ? document.getElementById('startBtn') : document.getElementById('stopBtn');
+      btn.disabled = true;
+      showAlert('جاري تنفيذ الأمر، يرجى الانتظار...');
+      try {
+        const res = await fetch('/api/server', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ action })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          showAlert(data.message);
+          setTimeout(fetchStatus, 3000);
+        } else {
+          showAlert(data.error || 'فشل تنفيذ العملية', true);
+        }
+      } catch (e) {
+        showAlert('خطأ في الشبكة', true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function uploadMod() {
+      const input = document.getElementById('modFile');
+      if (!input.files || !input.files[0]) return showAlert('اختر ملف مود أولاً', true);
+      const file = input.files[0];
+      if (file.size > 4.2 * 1024 * 1024) return showAlert('حجم الملف يتجاوز 4MB، ارفعه مباشرة على مجلد mods في GitHub', true);
+
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true;
+      btn.textContent = 'جاري الرفع...';
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const base64 = reader.result.split(',')[1];
+        try {
+          const res = await fetch('/api/server', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${authToken}`
+            },
+            body: JSON.stringify({ action: 'upload_mod', fileName: file.name, fileBase64: base64 })
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            showAlert(data.message);
+            input.value = '';
+            loadMods();
+          } else {
+            showAlert(data.error || 'فشل رفع المود', true);
+          }
+        } catch (e) {
+          showAlert('خطأ أثناء الرفع', true);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'رفع المود';
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function loadMods() {
+      const list = document.getElementById('modsList');
+      try {
+        const res = await fetch('/api/server', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ action: 'list_mods' })
+        });
+        const data = await res.json();
+        if (data.ok && data.mods.length > 0) {
+          list.innerHTML = data.mods.map(m => `
+            <li class="flex items-center justify-between bg-slate-950 px-3 py-2 rounded-lg border border-slate-800">
+              <span class="text-slate-200 font-mono text-xs">${m.name}</span>
+              <button onclick="deleteMod('${m.name}', '${m.sha}')" class="text-rose-400 hover:text-rose-300 text-xs font-bold">حذف</button>
+            </li>
+          `).join('');
+        } else {
+          list.innerHTML = '<li class="text-slate-500 text-xs">لا توجد مودات مرفوعة حالياً.</li>';
+        }
+      } catch (e) {
+        list.innerHTML = '<li class="text-rose-400 text-xs">تعذر تحميل المودات.</li>';
+      }
+    }
+
+    async function deleteMod(fileName, sha) {
+      if (!confirm(`هل أنت متأكد من حذف ${fileName}؟`)) return;
+      try {
+        const res = await fetch('/api/server', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({ action: 'delete_mod', fileName, sha })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          showAlert(data.message);
+          loadMods();
+        }
+      } catch (e) {}
+    }
+
+    function copyAddress() {
+      const addr = document.getElementById('serverAddress').textContent;
+      navigator.clipboard.writeText(addr);
+      showAlert('تم نسخ عنوان السيرفر!');
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
